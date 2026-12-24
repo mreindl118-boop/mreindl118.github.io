@@ -26,6 +26,7 @@ object Notifier {
     const val CH_TODAY = "today"
     const val CH_BREAK = "breaks"
     const val CH_MIND = "mind"
+    const val CH_UPDATE = "updates"
     /** Check-ins buzz in their own pattern (short, short, long) so they feel different from everything else. */
     val MIND_BUZZ = longArrayOf(0, 90, 140, 90, 140, 500)
     const val ID_TODAY = 1
@@ -33,6 +34,7 @@ object Notifier {
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_BRIEF, "Morning plan", NotificationManager.IMPORTANCE_HIGH).apply { description = "Your day and how ready your body is, each morning" })
+        nm.createNotificationChannel(NotificationChannel(CH_UPDATE, "App updates", NotificationManager.IMPORTANCE_HIGH).apply { description = "When a new version installs or needs a tap" })
         nm.createNotificationChannel(NotificationChannel(CH_NUDGE, "Reminders", NotificationManager.IMPORTANCE_HIGH).apply { description = "Body, practice, meals and recovery, with buttons to answer" })
         nm.createNotificationChannel(NotificationChannel(CH_BREAK, "Move breaks", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "A gentle nudge to get up and move for a minute" })
         nm.createNotificationChannel(NotificationChannel(CH_MIND, "Check-ins", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -64,9 +66,9 @@ object Notifier {
             val i = Intent(ctx, ActionReceiver::class.java).setAction("planlab.dismiss.${slot.name}").putExtra("act", "dismiss").putExtra("slot", slot.name)
             b.setDeleteIntent(PendingIntent.getBroadcast(ctx, 500 + slot.ordinal, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
-        // On the lock screen: just "planLAB", details after unlocking.
+        // On the lock screen: just "Health Coach", details after unlocking.
         b.setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(
-            NotificationCompat.Builder(ctx, b.build().channelId ?: CH_NUDGE).setSmallIcon(R.drawable.ic_stat).setContentTitle("planLAB").setContentText("1 thing to do").build())
+            NotificationCompat.Builder(ctx, b.build().channelId ?: CH_NUDGE).setSmallIcon(R.drawable.ic_stat).setContentTitle("Health Coach").setContentText("1 thing to do").build())
         try { NotificationManagerCompat.from(ctx).notify(id, b.build()) } catch (_: SecurityException) {}
     }
 

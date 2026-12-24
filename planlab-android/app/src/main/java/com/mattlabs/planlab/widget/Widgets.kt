@@ -148,7 +148,7 @@ private fun TodayContent() {
     Column(GlanceModifier.fillMaxSize().background(WC.bg).cornerRadius(24.dp).padding(14.dp)) {
         Row(GlanceModifier.fillMaxWidth().clickable(actionStartActivity<MainActivity>(actionParametersOf(FROM to "widget"))), verticalAlignment = Alignment.CenterVertically) {
             val (d, n) = day?.let { com.mattlabs.planlab.ui.TodayData.count(it) } ?: (0 to 0)
-            Text(if (day == null) "planLAB" else "$d/$n", GlanceModifier.defaultWeight(), style = TextStyle(color = WC.fg, fontSize = 20.sp, fontWeight = FontWeight.Bold))
+            Text(if (day == null) "Health Coach" else "$d/$n", GlanceModifier.defaultWeight(), style = TextStyle(color = WC.fg, fontSize = 20.sp, fontWeight = FontWeight.Bold))
             st.progress?.streak?.takeIf { it > 0 }?.let { Text("🔥$it  ", style = TextStyle(color = WC.warm, fontSize = 15.sp, fontWeight = FontWeight.Bold)) }
             b.readiness?.let { r ->
                 Box(GlanceModifier.size(40.dp).background(WC.score(r.score)).cornerRadius(20.dp), contentAlignment = Alignment.Center) {
