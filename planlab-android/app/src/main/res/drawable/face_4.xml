@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mood 4 of 5, the same face as on the Daily check-in page. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M3,50 a47,47 0 1,0 94,0 a47,47 0 1,0 -94,0 Z" android:fillColor="@color/face" />
+    <path android:pathData="M28.5,40 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z M60.5,40 a5.5,5.5 0 1,0 11.0,0 a5.5,5.5 0 1,0 -11.0,0 Z" android:fillColor="@color/face_ink" />
+    <path android:pathData="M28,61 Q50,75 72,61" android:strokeColor="@color/face_ink" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" />
+</vector>

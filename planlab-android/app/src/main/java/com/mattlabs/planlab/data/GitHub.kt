@@ -1,13 +1,12 @@
 package com.mattlabs.planlab.data
 
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Base64
+import org.json.JSONObject
 
-/** The few GitHub calls planLAB needs, on Matt's private GeneralStorage repo, with the key he pasted. */
+/** Reads and writes JSON files in Matt's private GeneralStorage repo, with the key he pasted. */
 class GitHub(private val token: String) {
     class HttpError(val code: Int, msg: String) : IOException("GitHub $code: $msg")
 
@@ -19,7 +18,7 @@ class GitHub(private val token: String) {
         c.setRequestProperty("Authorization", "Bearer $token")
         c.setRequestProperty("Accept", if (raw) "application/vnd.github.raw+json" else "application/vnd.github+json")
         c.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-        c.setRequestProperty("User-Agent", "planLAB-Android")
+        c.setRequestProperty("User-Agent", "HealthCoach-Android")
         if (body != null) {
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json")
@@ -32,56 +31,26 @@ class GitHub(private val token: String) {
         return text
     }
 
-    /** A file's text, or null if it doesn't exist. */
-    fun file(path: String): String? = try { call("contents/$DIR/$path", raw = true) } catch (e: HttpError) { if (e.code == 404) null else throw e }
-
-    /** Names (no .md) of the Markdown files in a folder. */
-    fun list(dir: String): List<String> = try {
-        val a = JSONArray(call("contents/$DIR/$dir"))
-        (0 until a.length()).map { a.getJSONObject(it).getString("name") }.filter { it.endsWith(".md") }.map { it.removeSuffix(".md") }
-    } catch (e: HttpError) { if (e.code == 404) emptyList() else throw e }
-
-    /** A JSON file with its sha (for a later write), or null. */
+    /** A JSON file with its sha (for a later write), or null when it doesn't exist. */
     fun json(path: String): Pair<JSONObject, String>? = try {
         val o = JSONObject(call("contents/$DIR/$path"))
-        val text = String(Base64.getMimeDecoder().decode(o.getString("content")), Charsets.UTF_8)
+        // Over 1 MB, GitHub leaves the content out and it has to be asked for on its own.
+        val text = if (o.optString("encoding") == "base64") String(Base64.getMimeDecoder().decode(o.getString("content")), Charsets.UTF_8)
+        else call("contents/$DIR/$path", raw = true)
         JSONObject(text) to o.getString("sha")
     } catch (e: HttpError) { if (e.code == 404) null else throw e }
 
-    /** Writes a file on main; returns the new sha. */
-    fun put(path: String, text: String, sha: String?, message: String): String {
+    /** Writes a file on main. */
+    fun put(path: String, text: String, sha: String?, message: String) {
         val body = JSONObject().put("message", message).put("content", Base64.getEncoder().encodeToString(text.toByteArray()))
         if (sha != null) body.put("sha", sha)
-        return JSONObject(call("contents/$DIR/$path", "PUT", body.toString())).getJSONObject("content").getString("sha")
-    }
-
-    /** Writes a binary file (a photo) on main. A file already there with that name is left alone. */
-    fun putBytes(path: String, bytes: ByteArray, message: String) {
-        val body = JSONObject().put("message", message).put("content", Base64.getEncoder().encodeToString(bytes))
-        try { call("contents/$DIR/$path", "PUT", body.toString()) } catch (e: HttpError) { if (e.code != 422) throw e }
-    }
-
-    /** Opens an issue; returns its number. */
-    fun issue(title: String, body: String): Int = JSONObject(call("issues", "POST", JSONObject().put("title", title).put("body", body).toString())).getInt("number")
-
-    /** Open "Bugs me: ..." issues, newest first: number to text. */
-    fun openBugs(): List<Pair<Int, String>> {
-        val a = JSONArray(call("issues?state=open&per_page=50&sort=created&direction=desc"))
-        return (0 until a.length()).map { a.getJSONObject(it) }
-            .filter { !it.has("pull_request") && it.optString("title").startsWith(BUG) }
-            .map { it.getInt("number") to it.getString("title").removePrefix(BUG).trim() }
-    }
-
-    fun wish(text: String, today: String) {
-        val body = JSONObject().put("title", "Wish: $text").put("body", "Added from the planLAB app on $today. Claude: give it a date in inbox.md, then close this.")
-        call("issues", "POST", body.toString())
+        call("contents/$DIR/$path", "PUT", body.toString())
     }
 
     companion object {
-        const val BUG = "Bugs me:"
         const val REPO = "mreindl118-boop/GeneralStorage"
+        /** Still planLAB's folder: the saved history and the scripts that read it live there. */
         const val DIR = "projects/planlab"
-        const val KEY_URL = "https://github.com/settings/personal-access-tokens/new?name=planLAB%20Android&description=planLAB%20on%20my%20phone&target_name=mreindl118-boop&expires_in=none&contents=write&issues=write"
-        const val WEB = "https://www.understorydesignstudio.com/planlab/"
+        const val KEY_URL = "https://github.com/settings/personal-access-tokens/new?name=Health%20Coach&description=Health%20Coach%20on%20my%20phone&target_name=mreindl118-boop&expires_in=none&contents=write"
     }
 }

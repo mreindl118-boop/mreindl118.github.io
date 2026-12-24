@@ -1,6 +1,6 @@
 name: planlab-android
 
-# Builds Matt's planLAB Android app (planlab-android/). Pull requests get tests and a debug build. A merge to main
+# Builds Matt's Health Coach Android app (planlab-android/, formerly planLAB). Pull requests get tests and a debug build. A merge to main
 # makes a signed release, and the newest APK is always at
 #   https://github.com/mreindl118-boop/mreindl118.github.io/releases/latest/download/planlab.apk
 #
@@ -13,7 +13,7 @@ name: planlab-android
 on:
   push:
     branches: [main]
-    paths: ['planlab-android/**', 'planlab/data/**', '.github/workflows/planlab-android.yml']
+    paths: ['planlab-android/**', '.github/workflows/planlab-android.yml']
   pull_request:
     paths: ['planlab-android/**', 'planlab/data/**', '.github/workflows/planlab-android.yml']
   workflow_dispatch: {}
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Food lookup tests (the web page's copy; FoodTest.kt checks the same cases)
+      - name: Food lookup tests (the planLAB web page)
         run: node --test ../planlab/test/food.test.cjs
       - name: Unit tests and a debug build
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug

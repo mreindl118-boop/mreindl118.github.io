@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.mattlabs.planlab.BuildConfig
 import com.mattlabs.planlab.R
-import com.mattlabs.planlab.data.Store
 import com.mattlabs.planlab.notify.Notifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -55,14 +54,13 @@ object AutoUpdate {
         prefs.edit().putLong("update_at", now).apply()
         val tag = runCatching {
             val c = URL(LATEST).openConnection() as HttpURLConnection
-            c.setRequestProperty("Accept", "application/vnd.github+json"); c.setRequestProperty("User-Agent", "planLAB-Android")
+            c.setRequestProperty("Accept", "application/vnd.github+json"); c.setRequestProperty("User-Agent", "HealthCoach-Android")
             c.connectTimeout = 10000; c.readTimeout = 10000
             JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }).getString("tag_name")
         }.getOrNull() ?: return@withContext null
         val v = tag.substringAfter("planlab-v")
         if (!newer(v, BuildConfig.VERSION_NAME)) return@withContext null
         runCatching { install(app, download(app, v), v) }.onFailure { offerManual(app, v) }.getOrNull() ?: return@withContext null
-        Store.count("update_start")
         v
     }
 
@@ -78,7 +76,7 @@ object AutoUpdate {
         while (true) {
             c = url.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
-            c.setRequestProperty("User-Agent", "planLAB-Android")
+            c.setRequestProperty("User-Agent", "HealthCoach-Android")
             c.connectTimeout = 15000; c.readTimeout = 60000
             val code = c.responseCode
             if (code in 300..399 && hops++ < 5) { url = URL(url, c.getHeaderField("Location")); c.disconnect(); continue }
