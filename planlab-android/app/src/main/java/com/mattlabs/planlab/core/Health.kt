@@ -41,36 +41,11 @@ enum class Metric(val id: String, val label: String, val unit: String, val group
     CARBS("carbs_g", "Carbs", "g", "Food"),
     FAT("fat_g", "Fat", "g", "Food");
 
-    fun format(v: Double?): String {
-        if (v == null) return "–"
-        if (this == BEDTIME) { val h = ((v % 24) + 24) % 24; val hh = h.toInt(); val mm = ((h - hh) * 60).roundToInt(); val ap = if (hh >= 12) "pm" else "am"; return "${if (hh % 12 == 0) 12 else hh % 12}:${mm.toString().padStart(2, '0')} $ap" }
-        if (this == STEPS || this == ACTIVE_KCAL || this == TOTAL_KCAL || this == KCAL_IN || this == BMR) return "%,d".format(v.roundToInt())
-        return if (decimals == 0) v.roundToInt().toString() else "%.${decimals}f".format(v)
-    }
-
     companion object { fun byId(id: String) = entries.firstOrNull { it.id == id } }
 }
 
 /** Days oldest first. A missing value means no data that day. */
 data class HealthData(val days: Map<LocalDate, Map<Metric, Double>>, val takenAt: Long, val connected: Boolean, val granted: Int) {
-    fun on(date: LocalDate, m: Metric): Double? = days[date]?.get(m)
-
-    /** The latest value at or before [date], within [lookback] days. */
-    fun latest(date: LocalDate, m: Metric, lookback: Long = 14): Double? {
-        for (i in 0..lookback) days[date.minusDays(i)]?.get(m)?.let { return it }
-        return null
-    }
-
-    /** Mean over the [n] days before [date] (not counting it). */
-    fun baseline(date: LocalDate, m: Metric, n: Long = 14): Double? {
-        val v = (1..n).mapNotNull { days[date.minusDays(it)]?.get(m) }
-        return if (v.size >= 3) v.average() else null
-    }
-
-    fun series(date: LocalDate, m: Metric, n: Int = 14): List<Double?> = (n - 1 downTo 0).map { days[date.minusDays(it.toLong())]?.get(m) }
-
-    fun metricsWithData(): List<Metric> = Metric.entries.filter { m -> days.values.any { it.containsKey(m) } }
-
     fun toJson(): JSONObject {
         val d = JSONObject()
         for ((date, vals) in days.toSortedMap()) {

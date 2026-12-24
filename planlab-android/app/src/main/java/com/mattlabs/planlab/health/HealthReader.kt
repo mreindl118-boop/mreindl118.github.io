@@ -41,7 +41,7 @@ import java.time.Period
 import java.time.ZoneId
 import kotlin.reflect.KClass
 
-/** Reads every type planLAB knows from Health Connect, 30 days back, into one value per day per metric. */
+/** Reads every type the app knows from Health Connect, 30 days back, into one value per day per metric. */
 class HealthReader(private val ctx: Context) {
 
     companion object {
@@ -57,8 +57,7 @@ class HealthReader(private val ctx: Context) {
             BodyTemperatureRecord::class, BloodGlucoseRecord::class, HydrationRecord::class, NutritionRecord::class,
         )
         val READ: Set<String> = TYPES.map { HealthPermission.getReadPermission(it) }.toSet()
-        /** Writing nutrition lets the food log show up in Fitbit and anything else reading Health Connect. */
-        val ALL: Set<String> = READ + BACKGROUND + FoodWriter.WRITE
+        val ALL: Set<String> = READ + BACKGROUND
 
         fun status(ctx: Context): Int = HealthConnectClient.getSdkStatus(ctx)
         fun available(ctx: Context): Boolean = status(ctx) == HealthConnectClient.SDK_AVAILABLE
