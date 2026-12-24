@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.mattlabs.planlab.data.Store
+import com.mattlabs.planlab.update.AutoUpdate
 import com.mattlabs.planlab.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -121,6 +122,7 @@ class AlarmReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Store.init(ctx)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) AutoUpdate.installed(ctx)
         Alarms.scheduleAll(ctx)
         Notifier.refreshPinned(ctx)
     }

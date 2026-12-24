@@ -147,4 +147,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "planlab-v$VERSION_NAME" planlab.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "planLAB $VERSION_NAME" --notes "planLAB for Android. Install: open planlab.apk on the phone. Newest is always at releases/latest/download/planlab.apk." --latest
+            --title "Health Coach $VERSION_NAME" --notes "Health Coach for Android (formerly planLAB). Install: open planlab.apk on the phone. Newest is always at releases/latest/download/planlab.apk." --latest

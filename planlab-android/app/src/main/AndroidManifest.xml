@@ -52,7 +52,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="planLAB"
+        android:label="Health Coach"
         android:supportsRtl="true"
         android:theme="@style/Theme.PlanLab">
 
@@ -100,7 +100,7 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Health Connect shows this when asked why planLAB wants the data (Android 13 and lower). -->
+        <!-- Health Connect shows this when asked why Health Coach wants the data (Android 13 and lower). -->
         <activity
             android:name=".ui.PrivacyActivity"
             android:exported="true">
@@ -133,13 +133,13 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".widget.TodayWidgetReceiver" android:exported="true" android:label="planLAB Today">
+        <receiver android:name=".widget.TodayWidgetReceiver" android:exported="true" android:label="Health Coach Today">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/today_widget" />
         </receiver>
-        <receiver android:name=".widget.ReadyWidgetReceiver" android:exported="true" android:label="planLAB Ready">
+        <receiver android:name=".widget.ReadyWidgetReceiver" android:exported="true" android:label="Health Coach Ready">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

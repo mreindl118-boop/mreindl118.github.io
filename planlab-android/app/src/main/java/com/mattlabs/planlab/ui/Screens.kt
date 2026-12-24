@@ -108,10 +108,10 @@ fun SetupScreen() {
             Text("p", color = androidx.compose.ui.graphics.Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
         }
         Spacer(Modifier.height(16.dp))
-        Text("planLAB", style = MaterialTheme.typography.displaySmall, color = tk.fg)
+        Text("Health Coach", style = MaterialTheme.typography.displaySmall, color = tk.fg)
         Text("Your plan, your body, your day. One tap at a time.", color = tk.muted, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(28.dp))
-        PButton("Bring my key from planLAB web", Modifier.fillMaxWidth()) { open(ctx, GitHub.WEB + "#app") }
+        PButton("Bring my key from the planLAB web page", Modifier.fillMaxWidth()) { open(ctx, GitHub.WEB + "#app") }
         Text("Opens your planner in the browser. Tap “Send my key to the app” there.", Modifier.padding(top = 6.dp, bottom = 22.dp), color = tk.muted, fontSize = 13.sp)
         Text("Or paste a key", fontWeight = FontWeight.Bold, color = tk.fg)
         Spacer(Modifier.height(8.dp))
@@ -195,7 +195,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             PCard {
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 var upd by remember { mutableStateOf("Updates install on their own.") }
-                Text("planLAB ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium, color = tk.fg)
+                Text("Health Coach ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium, color = tk.fg)
                 Text(upd, color = tk.muted, fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -24,15 +24,17 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Keeps planLAB current on its own. A few times a day it checks the newest release; if it's newer, it downloads the
+ * Keeps Health Coach current on its own. A few times a day it checks the newest release; if it's newer, it downloads the
  * APK and installs it through Android's package installer. The first time, Android asks Matt to allow installs from
- * planLAB and confirm (one tap on the "Update" notification). After that, planLAB installed itself, so Android lets
+ * Health Coach and confirm (one tap on the "Update" notification). After that, the app installed itself, so Android lets
  * it update without asking (Android 12 and later).
  */
 object AutoUpdate {
     const val APK = "https://github.com/mreindl118-boop/mreindl118.github.io/releases/latest/download/planlab.apk"
     private const val LATEST = "https://api.github.com/repos/mreindl118-boop/mreindl118.github.io/releases/latest"
     const val NOTIF = 900
+    /** Its own id: Android's answer to the finished install cancels [NOTIF]. */
+    private const val NOTIF_DONE = 903
     private const val EVERY = 3 * 60 * 60_000L
 
     fun newer(a: String, b: String): Boolean {
@@ -108,12 +110,23 @@ object AutoUpdate {
     /** If the installer can't run, a notification that opens the download in the browser. */
     fun offerManual(ctx: Context, v: String) {
         val open = PendingIntent.getActivity(ctx, 901, Intent(Intent.ACTION_VIEW, Uri.parse(APK)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-        notify(ctx, "planLAB $v is ready", "Tap to download and install it.", open, "Download")
+        notify(ctx, "Health Coach $v is ready", "Tap to download and install it.", open, "Download")
+    }
+
+    /** Runs once Android has swapped in a new version: tells Matt the update arrived. */
+    fun installed(ctx: Context) {
+        NotificationManagerCompat.from(ctx).cancel(NOTIF)
+        if (!Notifier.allowed(ctx)) return
+        val n = NotificationCompat.Builder(ctx, Notifier.CH_UPDATE).setSmallIcon(R.drawable.ic_stat).setColor(0xFFD6284B.toInt())
+            .setContentTitle("Health Coach updated").setContentText("Auto-update works. You now have version ${BuildConfig.VERSION_NAME}.")
+            .setContentIntent(Notifier.openApp(ctx)).setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH).build()
+        try { NotificationManagerCompat.from(ctx).notify(NOTIF_DONE, n) } catch (_: SecurityException) {}
     }
 
     fun notify(ctx: Context, title: String, text: String, pi: PendingIntent, button: String) {
         if (!Notifier.allowed(ctx)) return
-        val n = NotificationCompat.Builder(ctx, Notifier.CH_BRIEF).setSmallIcon(R.drawable.ic_stat).setColor(0xFF2F7DE1.toInt())
+        val n = NotificationCompat.Builder(ctx, Notifier.CH_UPDATE).setSmallIcon(R.drawable.ic_stat).setColor(0xFFD6284B.toInt())
             .setContentTitle(title).setContentText(text).setContentIntent(pi).setAutoCancel(true)
             .addAction(NotificationCompat.Action.Builder(0, button, pi).build())
             .setPriority(NotificationCompat.PRIORITY_HIGH).build()
@@ -132,7 +145,7 @@ class InstallReceiver : BroadcastReceiver() {
                 val inFront = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
                 if (inFront && runCatching { ctx.startActivity(confirm) }.isSuccess) return
                 val pi = PendingIntent.getActivity(ctx, 902, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                AutoUpdate.notify(ctx, "planLAB $v is ready", "Tap Update. After this one, updates install on their own.", pi, "Update")
+                AutoUpdate.notify(ctx, "Health Coach $v is ready", "Tap Update. After this one, updates install on their own.", pi, "Update")
             }
             PackageInstaller.STATUS_SUCCESS -> NotificationManagerCompat.from(ctx).cancel(AutoUpdate.NOTIF)
             PackageInstaller.STATUS_FAILURE_ABORTED -> {} // Matt said not now; the next check asks again.
