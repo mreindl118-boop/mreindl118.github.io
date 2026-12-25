@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs the app on a virtual Android phone, opens it, and fails if it crashes. Leaves logs and screenshots in $OUT.
 #   smoke.sh <apk> [<older apk to install and open first, to test updating over it>]
+# TESTS=1 first runs the tests in app/src/androidTest, on made-up data.
 # The two APKs must be signed with the same key.
 set -euo pipefail
 APK=$1; OLD=${2:-}; OUT=${OUT:-smoke-out}; PKG=com.mattlabs.planlab
@@ -26,6 +27,7 @@ open_app() { # $1 names the screenshot
   adb exec-out screencap -p >"$OUT/$1.png"
 }
 adb logcat -c
+if [ "${TESTS:-}" = 1 ]; then ./gradlew --no-daemon connectedDebugAndroidTest; fi
 if [ -n "$OLD" ]; then
   adb install -g "$OLD"; open_app before
   adb install -r -g "$APK"; sleep 8   # -r keeps the data, like the app's own updater
