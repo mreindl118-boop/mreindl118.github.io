@@ -7,14 +7,16 @@ APK=$1; OLD=${2:-}; OUT=${OUT:-smoke-out}; PKG=com.mattlabs.planlab
 IMG="system-images;android-35;google_apis;x86_64"
 SDK=${ANDROID_HOME:?}
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/emulator:$SDK/platform-tools:$PATH"
-mkdir -p "$OUT"
+# avdmanager and the emulator look in different places on GitHub's runners unless told.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$OUT" "$ANDROID_AVD_HOME"
 sudo chmod a+rw /dev/kvm
 yes | sdkmanager --licenses >/dev/null || true
 sdkmanager emulator platform-tools "$IMG" >/dev/null
 echo no | avdmanager create avd -n smoke -k "$IMG" --force >/dev/null
 emulator -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$OUT/emulator.txt" 2>&1 &
 trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
-timeout 300 adb wait-for-device
+timeout 180 adb wait-for-device || { cat "$OUT/emulator.txt"; echo "::error::the virtual phone did not start"; exit 1; }
 timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
 adb shell input keyevent 82
 
