@@ -59,14 +59,6 @@
             </intent-filter>
         </activity>
 
-        <!-- No screen of its own: opens the Daily check-in page and closes. -->
-        <activity
-            android:name=".ui.CheckinActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
-
         <!-- Health Connect shows this when asked why Health Coach wants the data (Android 13 and lower). -->
         <activity
             android:name=".ui.PrivacyActivity"

@@ -15,20 +15,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** The app's colors: a rose accent to match the icon, and the check-in page's yellow. */
+/** The app's colors: a rose accent to match the icon, and yellow for the check-in. */
 @Immutable
 data class Tokens(
     val bg: Color, val surface: Color, val sunk: Color, val fg: Color, val muted: Color, val line: Color,
-    val accent: Color, val onAccent: Color, val warn: Color, val top: Color, val dark: Boolean,
+    val accent: Color, val onAccent: Color, val warn: Color, val warnSoft: Color, val top: Color, val steps: Color, val sleep: Color, val dark: Boolean,
 )
 
 val LightTokens = Tokens(
     bg = Color(0xFFF2F5F9), surface = Color.White, sunk = Color(0xFFE8EDF3), fg = Color(0xFF0E1620), muted = Color(0xFF5B6979), line = Color(0xFFD9E1EA),
-    accent = Color(0xFFC4203F), onAccent = Color.White, warn = Color(0xFFC2410C), top = Color(0xFFFFC93C), dark = false,
+    accent = Color(0xFFC4203F), onAccent = Color.White, warn = Color(0xFFB83A0A), warnSoft = Color(0xFFFDE4D3), top = Color(0xFFFFC93C), steps = Color(0xFF0F7F8C), sleep = Color(0xFF5B4FC4), dark = false,
 )
 val DarkTokens = Tokens(
     bg = Color(0xFF0B1016), surface = Color(0xFF141B23), sunk = Color(0xFF1B242E), fg = Color(0xFFE8EDF3), muted = Color(0xFF93A2B2), line = Color(0xFF25303D),
-    accent = Color(0xFFFF8095), onAccent = Color(0xFF2B0610), warn = Color(0xFFFF8A4C), top = Color(0xFF3D2F06), dark = true,
+    accent = Color(0xFFFF8095), onAccent = Color(0xFF2B0610), warn = Color(0xFFFF8A4C), warnSoft = Color(0xFF4A2512), top = Color(0xFF3D2F06), steps = Color(0xFF4FC7D3), sleep = Color(0xFFA79BFF), dark = true,
 )
 
 val LocalTokens = staticCompositionLocalOf { LightTokens }

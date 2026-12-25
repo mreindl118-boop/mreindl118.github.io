@@ -47,6 +47,8 @@ object AutoUpdate {
 
     /** Checks if [minGap] has passed since the last check. Returns the newer version it started installing, or null. */
     suspend fun check(ctx: Context, minGap: Long = EVERY): String? = withContext(Dispatchers.IO) {
+        // A test build is signed with another key, so a release can't install over it.
+        if (BuildConfig.DEBUG) return@withContext null
         val app = ctx.applicationContext
         val prefs = app.getSharedPreferences("planlab", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()

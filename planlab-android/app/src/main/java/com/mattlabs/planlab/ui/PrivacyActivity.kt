@@ -28,7 +28,7 @@ class PrivacyActivity : ComponentActivity() {
                     for (line in listOf(
                         "Health Coach reads sleep, heart, activity, body and nutrition data so you and Claude can see patterns in your days.",
                         "It only reads. It never writes to Health Connect.",
-                        "It saves daily and hourly numbers, sleep and workouts to your own private GeneralStorage repository on GitHub, where Claude can read them. You can turn that off on the app's main screen.",
+                        "It saves what you log, daily and hourly numbers, sleep and workouts to your own private GeneralStorage repository on GitHub, where Claude can read them. You can turn that off on the app's main screen.",
                         "No ads, no analytics, no other servers.",
                     )) { Text(line, color = tk.fg, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 12.dp)) }
                 }
