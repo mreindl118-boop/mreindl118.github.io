@@ -27,7 +27,14 @@ open_app() { # $1 names the screenshot
   adb exec-out screencap -p >"$OUT/$1.png"
 }
 adb logcat -c
-if [ "${TESTS:-}" = 1 ]; then ./gradlew --no-daemon connectedDebugAndroidTest; fi
+if [ "${TESTS:-}" = 1 ]; then
+  adb shell svc power stayon true; adb shell wm dismiss-keyguard
+  ./gradlew --no-daemon connectedDebugAndroidTest || {
+    adb shell dumpsys activity activities | grep -E "ResumedActivity|mCurrentFocus" || true
+    adb logcat -d | grep -E "AndroidRuntime|ActivityTaskManager: (START|Displayed)|ANR in|TestRunner" | tail -80 || true
+    exit 1
+  }
+fi
 if [ -n "$OLD" ]; then
   adb install -g "$OLD"; open_app before
   adb install -r -g "$APK"; sleep 8   # -r keeps the data, like the app's own updater
@@ -43,7 +50,12 @@ done
 sleep 10
 adb shell dumpsys notification --noredact | grep -A12 "pkg=$PKG" | grep -E 'channel=|android.title=|android.text=' >"$OUT/notifications.txt" || true
 adb shell pidof $PKG >"$OUT/pid.txt" || true
-adb logcat -d >"$OUT/logcat.txt"
+# adb sometimes drops the connection halfway through a long log, so the log is read again. A log that can't be read is a failure.
+for try in 1 2 3; do
+  if adb logcat -d >"$OUT/logcat.txt"; then break; fi
+  [ $try -lt 3 ] || { echo "::error::could not read the phone's log"; exit 1; }
+  sleep 3
+done
 grep -E "FATAL EXCEPTION|AndroidRuntime|WM-WorkerWrapper" "$OUT/logcat.txt" | tail -80 || true
 cat "$OUT/notifications.txt"
 if grep -A3 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -q "Process: $PKG"; then echo "::error::the app crashed"; exit 1; fi

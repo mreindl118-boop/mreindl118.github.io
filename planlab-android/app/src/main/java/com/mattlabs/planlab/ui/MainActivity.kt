@@ -3,6 +3,7 @@ package com.mattlabs.planlab.ui
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -66,7 +67,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Store.init(this)
-        if (Build.VERSION.SDK_INT >= 33 && !Store.prefs().getBoolean("asked_notif", false)) {
+        if (Build.VERSION.SDK_INT >= 33 && !Store.prefs().getBoolean("asked_notif", false) && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             Store.prefs().edit().putBoolean("asked_notif", true).apply()
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
