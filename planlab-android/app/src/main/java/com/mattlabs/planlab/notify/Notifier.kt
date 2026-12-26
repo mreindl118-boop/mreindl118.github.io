@@ -14,7 +14,7 @@ import com.mattlabs.planlab.data.Store
 import com.mattlabs.planlab.ui.MainActivity
 import com.mattlabs.planlab.update.AutoUpdate
 
-/** The app sends two kinds of notifications: about updates, and one check-in reminder a day ([Reminder]). */
+/** What the app sends: news about updates, one check-in reminder a day ([Reminder]), and the test from [Mindful]. */
 object Notifier {
     const val CH_UPDATE = "updates"
     const val CH_CHECKIN = "checkin"
@@ -25,6 +25,7 @@ object Notifier {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_UPDATE, "App updates", NotificationManager.IMPORTANCE_HIGH).apply { description = "When a new version installs or needs a tap" })
         nm.createNotificationChannel(NotificationChannel(CH_CHECKIN, "Daily check-in", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "One reminder in the evening, if no mood is logged"; enableVibration(true) })
+        Mindful.channel(ctx)
         OLD.forEach { nm.deleteNotificationChannel(it) }
     }
 

@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.format.DateUtils
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -53,6 +54,8 @@ import com.mattlabs.planlab.data.Store
 import com.mattlabs.planlab.data.SyncWorker
 import com.mattlabs.planlab.data.UiState
 import com.mattlabs.planlab.health.HealthReader
+import com.mattlabs.planlab.notify.Mindful
+import com.mattlabs.planlab.notify.Notifier
 import com.mattlabs.planlab.notify.Reminder
 import com.mattlabs.planlab.update.AutoUpdate
 import java.time.LocalDateTime
@@ -111,6 +114,7 @@ private fun Home(st: UiState) {
         BodyCard(st.health, st.hourly, st.log, day)
         HealthCard(st)
         if (!st.hasKey || st.error.contains("key")) KeyCard()
+        BuzzCard()
         UpdateCard()
     }
 }
@@ -158,6 +162,25 @@ private fun KeyCard() {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PButton("Make a key", Modifier.weight(1f), tk.sunk, tk.fg) { openUrl(ctx, GitHub.KEY_URL) }
             PButton("Save", Modifier.weight(1f)) { if (key.isNotBlank()) { Store.setKey(key); key = "" } }
+        }
+    }
+}
+
+@Composable
+private fun BuzzCard() {
+    val tk = t()
+    val ctx = LocalContext.current
+    var said by remember { mutableStateOf("Sends one mindful check-in: two short buzzes and a long one.") }
+    PCard {
+        Text("Vibration test", style = MaterialTheme.typography.titleMedium, color = tk.fg)
+        Text(said, color = tk.muted, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(12.dp))
+        PButton("Test buzz", Modifier.fillMaxWidth(), tk.sunk, tk.fg) {
+            if (Notifier.allowed(ctx)) { Mindful.test(ctx); said = "Coming in about ${Mindful.DELAY_SECONDS} seconds. Lock your phone now." }
+            else {
+                said = "Turn on notifications for Health Coach, then try again."
+                ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+            }
         }
     }
 }
