@@ -9,6 +9,8 @@ import com.mattlabs.planlab.health.HealthReader
 import com.mattlabs.planlab.health.Hourly
 import com.mattlabs.planlab.health.HourlyRead
 import com.mattlabs.planlab.health.HourlyReader
+import com.mattlabs.planlab.notify.Notifier
+import com.mattlabs.planlab.notify.Reminder
 import com.mattlabs.planlab.widget.CheckinWidget
 import android.os.Build
 import androidx.glance.appwidget.updateAll
@@ -223,6 +225,7 @@ object Store {
         val doc = JSONObject().put("app", BuildConfig.VERSION_NAME).put("android", Build.VERSION.SDK_INT)
             .put("kinds_allowed", _state.value.health.granted)
             .put("hourly", JSONObject().put("read", read != null).put("hours", read?.hours?.isNotEmpty() == true).put("sleep", read?.sleep != null).put("workouts", read?.workouts != null))
+            .put("reminder", JSONObject().put("allowed", Notifier.allowed(app)).put("last_shown", prefs.getString(Reminder.SHOWN, null) ?: JSONObject.NULL))
             .put("failed", JSONObject().also { o -> failed.forEach { (part, e) -> o.put(part, "${e.javaClass.simpleName}: ${e.message?.take(200)}") } })
         val text = doc.toString(1)
         if (prefs.getString("reported", "") == text) return

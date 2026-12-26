@@ -53,6 +53,7 @@ import com.mattlabs.planlab.data.Store
 import com.mattlabs.planlab.data.SyncWorker
 import com.mattlabs.planlab.data.UiState
 import com.mattlabs.planlab.health.HealthReader
+import com.mattlabs.planlab.notify.Reminder
 import com.mattlabs.planlab.update.AutoUpdate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Reminder.opened(this)
         // Coming straight back, such as from a permission screen, doesn't read everything again.
         if (SystemClock.elapsedRealtime() - readAt < 120_000 && readAt > 0) return
         readAt = SystemClock.elapsedRealtime()

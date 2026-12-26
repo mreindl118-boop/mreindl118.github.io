@@ -35,6 +35,7 @@ import com.mattlabs.planlab.R
 import com.mattlabs.planlab.core.Checkin
 import com.mattlabs.planlab.core.num
 import com.mattlabs.planlab.data.Store
+import com.mattlabs.planlab.notify.Reminder
 import java.time.Instant
 import java.time.LocalDateTime
 
@@ -73,6 +74,7 @@ class LogMood : ActionCallback {
         Store.init(context)
         val day = Checkin.day(LocalDateTime.now())
         Store.set("days/$day", "date" to "$day", "mood" to mood, "moodAt" to Instant.now().toString())
+        Reminder.clear(context)
         CheckinWidget().update(context, glanceId)
     }
 }
